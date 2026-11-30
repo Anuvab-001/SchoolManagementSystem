@@ -6,6 +6,7 @@ public class User {
    private String username;
    private String passwordHash;
    private String role;
+   private Person linkedPerson;
    public User(String userID,String username,String passwordHash,String role)
    {
        this.userID=userID;
@@ -43,6 +44,13 @@ public class User {
     public String getRole() {
         return role;
     }
+    public void setLinkedPerson(Person linkedPerson) {
+    this.linkedPerson = linkedPerson;
+}
+
+public Person getLinkedPerson() {
+    return linkedPerson;
+}
 public void displayUserDetails() {
         System.out.println("User ID: " + userID);
         System.out.println("Username: " + username);
