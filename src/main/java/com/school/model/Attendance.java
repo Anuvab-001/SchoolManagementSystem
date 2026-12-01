@@ -5,14 +5,16 @@ import java.time.LocalDate;
 public class Attendance {
   private String attendanceID;
   private Student assignedStudent;//association
-  private String status;
+  private AttendanceStatus status;
   private LocalDate date;//clock sync
-  public Attendance(String attendanceID,Student assignedStudent, String status,LocalDate date)
+  private Course assignedCourse;
+  public Attendance(String attendanceID,Student assignedStudent, AttendanceStatus status,LocalDate date,Course assignedCourse)
   {
       this.attendanceID=attendanceID;
       this.assignedStudent=assignedStudent;
       this.status=status;
       this.date=date;
+      this.assignedCourse=assignedCourse;
   }
   public void setAttendanceID(String attendanceID)
 {
@@ -24,7 +26,7 @@ public void setAssignedStudent(Student assignedStudent)
     this.assignedStudent=assignedStudent;
 }
 
-public void setStatus(String status)
+public void setStatus(AttendanceStatus status)
 {
     this.status=status;
 }
@@ -32,6 +34,9 @@ public void setStatus(String status)
 public void setDate(LocalDate date)
 {
     this.date=date;
+}
+public void setAssignedCourse(Course assignedCourse) {
+    this.assignedCourse = assignedCourse;
 }
 
 public String getAttendanceID()
@@ -44,7 +49,7 @@ public Student getAssignedStudent()
     return assignedStudent;
 }
 
-public String getStatus()
+public AttendanceStatus getStatus()
 {
     return status;
 }
@@ -53,6 +58,9 @@ public LocalDate getDate()
 {
     return date;
 }
+public Course getAssignedCourse() {
+    return assignedCourse;
+}
 public void displayAttendanceDetails()
 {
     System.out.println("Attendance ID: " + attendanceID);
@@ -60,5 +68,6 @@ public void displayAttendanceDetails()
     System.out.println("Student ID: " + assignedStudent.getStudentID());
     System.out.println("Status: " + status);
     System.out.println("Date: " + date);
+    System.out.println("Course: " + assignedCourse.getCourseName());
 }
 }
