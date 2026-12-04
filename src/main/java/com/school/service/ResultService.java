@@ -3,9 +3,10 @@ package com.school.service;
 import com.school.model.Result;
 import com.school.model.User;
 import com.school.model.Teacher;
+import com.school.exception.InvalidMarksException;
 public class ResultService {
     //database
-    public boolean addResult(User currentUser, Result result)
+    public boolean addResult(User currentUser, Result result) throws InvalidMarksException
     {
          //authentication
         if (currentUser == null) {
@@ -69,9 +70,8 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
 }
 
         if (result.getMarks() < 0 || result.getMarks() > 100) {
-            System.out.println("Marks must be between 0 and 100!");
-            return false;
-        }
+    throw new InvalidMarksException("Marks must be between 0 and 100!");
+}
 
         // Database insertion 
         return false;
@@ -107,7 +107,8 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
      //database
      return null;
     }
-    public boolean updateResult(User currentUser, Result result)
+   public boolean updateResult(User currentUser, Result result)
+        throws InvalidMarksException
     {
         if (currentUser == null) {
     System.out.println("Authentication required!");
@@ -171,11 +172,10 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
     }
 }
     
-
+//mark valid check
     if (result.getMarks() < 0 || result.getMarks() > 100) {
-        System.out.println("Marks must be between 0 and 100!");
-        return false;
-    }
+    throw new InvalidMarksException("Marks must be between 0 and 100!");
+}
 
     // Database 
     return false; 

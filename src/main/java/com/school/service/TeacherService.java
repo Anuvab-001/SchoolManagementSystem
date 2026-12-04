@@ -39,21 +39,33 @@ public class TeacherService {
         return null;
     }
 
-    public boolean updateTeacher(Teacher teacher) {
+    
+public boolean updateTeacher(Teacher teacher) {
 
-        if (teacher == null) {
-            System.out.println("Invalid teacher information!");
-            return false;
-        }
-
-        if (teacher.getTeacherID() == null ||
-            teacher.getTeacherID().trim().isEmpty()) {
-            System.out.println("Teacher ID cannot be empty!");
-            return false;
-        }
-        // Database update needed
+    // Null check
+    if (teacher == null) {
+        System.out.println("Invalid teacher information!");
         return false;
     }
+
+    // Teacher ID validation
+    if (teacher.getTeacherID() == null ||
+        teacher.getTeacherID().trim().isEmpty()) {
+        System.out.println("Teacher ID cannot be empty!");
+        return false;
+    }
+
+    // Teacher name validation
+    if (teacher.getName() == null ||
+        teacher.getName().trim().isEmpty()) {
+        System.out.println("Teacher name cannot be empty!");
+        return false;
+    }
+
+    // Database update needed
+    return false;
+}
+
     public boolean deleteTeacher(String teacherID) {
         if (teacherID == null || teacherID.trim().isEmpty()) {
             System.out.println("Teacher ID cannot be empty!");

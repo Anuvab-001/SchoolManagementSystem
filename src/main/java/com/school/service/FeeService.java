@@ -9,6 +9,11 @@ public class FeeService {
         System.out.println("Invalid fee information!");
         return false;
     }
+    if (!Double.isFinite(fee.getTotalAmount()) ||
+    !Double.isFinite(fee.getPaidAmount())) {
+    System.out.println("Invalid monetary amount!");
+    return false;
+}
 
     if (fee.getFeeID() == null ||
         fee.getFeeID().trim().isEmpty()) {
@@ -55,6 +60,11 @@ public class FeeService {
         System.out.println("Invalid fee information!");
         return false;
     }
+    if (!Double.isFinite(fee.getTotalAmount()) ||
+    !Double.isFinite(fee.getPaidAmount())) {
+    System.out.println("Invalid monetary amount!");
+    return false;
+}
     if (fee.getFeeID() == null ||
         fee.getFeeID().trim().isEmpty()) {
         System.out.println("Fee ID cannot be empty!");
