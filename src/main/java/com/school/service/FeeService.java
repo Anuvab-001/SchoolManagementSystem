@@ -1,18 +1,17 @@
 
 package com.school.service;
 import com.school.model.Fee;
-
+import com.school.exception.InvalidFeeException;
 public class FeeService {
-    public boolean addFee(Fee fee) {
+    public boolean addFee(Fee fee) throws InvalidFeeException { 
 
     if (fee == null) {
         System.out.println("Invalid fee information!");
         return false;
     }
-    if (!Double.isFinite(fee.getTotalAmount()) ||
+   if (!Double.isFinite(fee.getTotalAmount()) ||
     !Double.isFinite(fee.getPaidAmount())) {
-    System.out.println("Invalid monetary amount!");
-    return false;
+    throw new InvalidFeeException("Invalid monetary amount!");
 }
 
     if (fee.getFeeID() == null ||
@@ -27,20 +26,17 @@ public class FeeService {
     }
 
     if (fee.getTotalAmount() < 0) {
-        System.out.println("Total amount cannot be negative!");
-        return false;
-    }
+    throw new InvalidFeeException("Total amount cannot be negative!");
+}
 
-    if (fee.getPaidAmount() < 0) {
-        System.out.println("Paid amount cannot be negative!");
-        return false;
-    }
+   if (fee.getPaidAmount() < 0) {
+    throw new InvalidFeeException("Paid amount cannot be negative!");
+}
 
-    if (fee.getPaidAmount()>fee.getTotalAmount()) {
-        System.out.println("Paid amount cannot exceed total amount!");
-        return false;
-    }
 
+    if (fee.getPaidAmount() > fee.getTotalAmount()) {
+    throw new InvalidFeeException("Paid amount cannot exceed total amount!");
+}
     // Database insertion needed
     return false;
 }
@@ -54,16 +50,15 @@ public class FeeService {
         //database
         return null;
     }
-   public boolean updateFee(Fee fee) {
+   public boolean updateFee(Fee fee) throws InvalidFeeException {
 
     if (fee == null) {
         System.out.println("Invalid fee information!");
         return false;
     }
-    if (!Double.isFinite(fee.getTotalAmount()) ||
+   if (!Double.isFinite(fee.getTotalAmount()) ||
     !Double.isFinite(fee.getPaidAmount())) {
-    System.out.println("Invalid monetary amount!");
-    return false;
+    throw new InvalidFeeException("Invalid monetary amount!");
 }
     if (fee.getFeeID() == null ||
         fee.getFeeID().trim().isEmpty()) {
@@ -75,17 +70,16 @@ public class FeeService {
         return false;
     }
     if (fee.getTotalAmount() < 0) {
-        System.out.println("Total amount cannot be negative!");
-        return false;
-    }
+    throw new InvalidFeeException("Total amount cannot be negative!");
+}
+
     if (fee.getPaidAmount() < 0) {
-        System.out.println("Paid amount cannot be negative!");
-        return false;
-    }
-    if (fee.getPaidAmount() > fee.getTotalAmount()) {
-        System.out.println("Paid amount cannot exceed total amount!");
-        return false;
-    }
+    throw new InvalidFeeException("Paid amount cannot be negative!");
+}
+
+   if (fee.getPaidAmount() > fee.getTotalAmount()) {
+    throw new InvalidFeeException("Paid amount cannot exceed total amount!");
+}
     // Database update 
     return false;
 } 

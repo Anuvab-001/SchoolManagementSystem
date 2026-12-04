@@ -3,11 +3,11 @@ package com.school.service;
 import com.school.model.Attendance;
 import com.school.model.User;
 import com.school.model.Teacher;
-
+import com.school.exception.InvalidAttendanceException;
 public class AttendanceService {
     
     // Database needed
-     public boolean addAttendance(User currentUser, Attendance attendance)
+     public boolean addAttendance(User currentUser, Attendance attendance)throws InvalidAttendanceException
      {
          // Authentication check
 if (currentUser == null) {
@@ -29,33 +29,31 @@ if (!currentUser.getRole().equalsIgnoreCase("ADMIN") &&
     return false;
 }
          if (attendance == null) {
-            System.out.println("Invalid attendance information!");
-            return false;
-        }
+    throw new InvalidAttendanceException(
+        "Invalid attendance information!");
+}
          if (attendance.getAttendanceID() == null ||
-            attendance.getAttendanceID().trim().isEmpty()) {
-            System.out.println("Attendance ID cannot be empty!");
-            return false;
-        }
+    attendance.getAttendanceID().trim().isEmpty()) {
 
-        if (attendance.getAssignedStudent() == null) {
-            System.out.println("A student must be assigned!");
-            return false;
-        }
+    throw new InvalidAttendanceException(
+        "Attendance ID cannot be empty!"
+    );
+         }
+
+       if (attendance.getAssignedStudent() == null) {
+    throw new InvalidAttendanceException("A student must be assigned!");
+}
         if (attendance.getAssignedCourse() == null) {
-    System.out.println("A course must be assigned!");
-    return false;
+    throw new InvalidAttendanceException("A course must be assigned!");
 }
         
-        if (attendance.getStatus() == null) {
-    System.out.println("Attendance status cannot be empty!");
-    return false;
+       if (attendance.getStatus() == null) {
+    throw new InvalidAttendanceException("Attendance status cannot be empty!");
 }
 
-        if (attendance.getDate() == null) {
-            System.out.println("Attendance date cannot be empty!");
-            return false;
-        }
+        if (attendance.getDate() == null) {throw new InvalidAttendanceException(
+        "Attendance date cannot be empty!");
+}
         // Teacher authorization
 if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
 
@@ -84,7 +82,7 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
         // Database needed
         return false;
     }
-     public Attendance searchAttendance(User currentUser, String attendanceID) {
+     public Attendance searchAttendance(User currentUser, String attendanceID) throws InvalidAttendanceException {
          // Authentication check
 if (currentUser == null) {
     System.out.println("Authentication required!");
@@ -106,96 +104,111 @@ if (!currentUser.getRole().equalsIgnoreCase("ADMIN") &&
     return null;
 }
 
-    if (attendanceID == null || attendanceID.trim().isEmpty()) {
-        System.out.println("Attendance ID cannot be empty!");
-        return null;
-    }
+   if (attendanceID == null || attendanceID.trim().isEmpty()) {
+    throw new InvalidAttendanceException("Attendance ID cannot be empty!");
+}
 
     // Database search 
     return null;
 }  
      
      //updateattendace
-      public boolean updateAttendance(User currentUser, Attendance attendance) {
-          // Authenticationcheck
-if (currentUser == null) {
-    System.out.println("Authentication required!");
-    return false;
-}
 
-// Rolecheck
-if (currentUser.getRole() == null) {
-    System.out.println("User role is not assigned!");
-    return false;
-}
+public boolean updateAttendance(
+        User currentUser, Attendance attendance)
+        throws InvalidAttendanceException {
 
-// OnlyADMIN and TEACHER can update attendance(role verify)
-if (!currentUser.getRole().equalsIgnoreCase("ADMIN") &&
-    !currentUser.getRole().equalsIgnoreCase("TEACHER")) {
-
-    System.out.println("Access denied!");
-    return false;
-}
-
-    if (attendance == null) {
-        System.out.println("Invalid attendance information!");
+    // Authentication check
+    if (currentUser == null) {
+        System.out.println("Authentication required!");
         return false;
+    }
+
+    // Role check
+    if (currentUser.getRole() == null) {
+        System.out.println("User role is not assigned!");
+        return false;
+    }
+
+    // Only ADMIN and TEACHER can update attendance
+    if (!currentUser.getRole().equalsIgnoreCase("ADMIN") &&
+        !currentUser.getRole().equalsIgnoreCase("TEACHER")) {
+
+        System.out.println("Access denied!");
+        return false;
+    }
+
+    // Attendance validation
+    if (attendance == null) {
+        throw new InvalidAttendanceException(
+            "Invalid attendance information!"
+        );
     }
 
     if (attendance.getAttendanceID() == null ||
         attendance.getAttendanceID().trim().isEmpty()) {
-        System.out.println("Attendance ID cannot be empty!");
-        return false;
+
+        throw new InvalidAttendanceException(
+            "Attendance ID cannot be empty!"
+        );
     }
 
     if (attendance.getAssignedStudent() == null) {
-        System.out.println("A student must be assigned!");
-        return false;
+        throw new InvalidAttendanceException(
+            "A student must be assigned!"
+        );
     }
+
     if (attendance.getAssignedCourse() == null) {
-    System.out.println("A course must be assigned!");
-    return false;
-}
+        throw new InvalidAttendanceException(
+            "A course must be assigned!"
+        );
+    }
 
     if (attendance.getStatus() == null) {
-    System.out.println("Attendance status cannot be empty!");
-    return false;
-}
+        throw new InvalidAttendanceException(
+            "Attendance status cannot be empty!"
+        );
+    }
 
     if (attendance.getDate() == null) {
-        System.out.println("Attendance date cannot be empty!");
-        return false;
+        throw new InvalidAttendanceException(
+            "Attendance date cannot be empty!"
+        );
     }
-    
+
     // Teacher authorization
-if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
+    if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
 
-    if (!(currentUser.getLinkedPerson() instanceof Teacher)) {
-        System.out.println("Invalid teacher account!");
-        return false;
+        if (!(currentUser.getLinkedPerson() instanceof Teacher)) {
+            System.out.println("Invalid teacher account!");
+            return false;
+        }
+
+        Teacher loggedInTeacher =
+                (Teacher) currentUser.getLinkedPerson();
+
+        Teacher assignedTeacher =
+                attendance.getAssignedCourse().getAssignedTeacher();
+
+        if (assignedTeacher == null ||
+            loggedInTeacher.getTeacherID() == null ||
+            assignedTeacher.getTeacherID() == null ||
+            !loggedInTeacher.getTeacherID().equals(
+                assignedTeacher.getTeacherID())) {
+
+            System.out.println(
+                "You can only manage attendance for your assigned courses!"
+            );
+            return false;
+        }
     }
-
-    Teacher loggedInTeacher =
-            (Teacher) currentUser.getLinkedPerson();
-
-    Teacher assignedTeacher =
-            attendance.getAssignedCourse().getAssignedTeacher();
-
-    if (assignedTeacher == null ||
-        loggedInTeacher.getTeacherID() == null ||
-        assignedTeacher.getTeacherID() == null ||
-        !loggedInTeacher.getTeacherID().equals(
-            assignedTeacher.getTeacherID())) {
-
-        System.out.println("You can only manage attendance for your assigned courses!");
-        return false;
-    }
-}
 
     // Database update needed
     return false;
 }
-      public boolean deleteAttendance(User currentUser,String attendanceID)
+
+      public boolean deleteAttendance(User currentUser, String attendanceID)throws InvalidAttendanceException
       {
           // Authentication check
 if (currentUser == null) {
@@ -214,11 +227,9 @@ if (!currentUser.getRole().equalsIgnoreCase("ADMIN")) {
     System.out.println("Only administrators can delete attendance!");
     return false;
 }
-          if(attendanceID==null||attendanceID.trim().isEmpty())
-          {
-              System.out.println("Attendance ID cannot be empty!");
-              return false;
-          }
+          if (attendanceID == null || attendanceID.trim().isEmpty()) {
+    throw new InvalidAttendanceException("Attendance ID cannot be empty!");
+}
           // Database deletion
           return false;
       }
