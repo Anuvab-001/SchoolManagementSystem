@@ -55,8 +55,21 @@ public double getMarks()
 public void displayResultDetails()
 {
     System.out.println("Result ID: " + resultID);
-    System.out.println("Student: " + assignedStudent.getName());
-    System.out.println("Course: " + assignedCourse.getCourseName());
+
+    if (assignedStudent == null) {
+        System.out.println("Student: Not Assigned");
+    }
+    else {
+        System.out.println("Student: " + assignedStudent.getName());
+    }
+
+    if (assignedCourse == null) {
+        System.out.println("Course: Not Assigned");
+    }
+    else {
+        System.out.println("Course: " + assignedCourse.getCourseName());
+    }
+
     System.out.println("Marks: " + marks);
 }
 }

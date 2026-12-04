@@ -110,6 +110,114 @@ public class SchoolManagementSystem {
         }
 
         // =================================
+        // ADD RESULT - NAN TEST
+        // =================================
+
+        System.out.println("\n===== ADD NAN MARKS TEST =====");
+
+        Result nanResult = new Result(
+            "R005", student, course, Double.NaN
+        );
+
+        try {
+            boolean status = resultService.addResult(admin, nanResult);
+            System.out.println("Result: " + status);
+        }
+        catch (InvalidMarksException e) {
+            System.out.println("NaN TEST -> Exception caught: " + e.getMessage());
+        }
+
+        // =================================
+        // ADD RESULT - POSITIVE INFINITY
+        // =================================
+
+        System.out.println("\n===== ADD POSITIVE INFINITY TEST =====");
+
+        Result positiveInfinityResult = new Result(
+            "R006", student, course, Double.POSITIVE_INFINITY
+        );
+
+        try {
+            boolean status = resultService.addResult(admin, positiveInfinityResult);
+            System.out.println("Result: " + status);
+        }
+        catch (InvalidMarksException e) {
+            System.out.println("POSITIVE INFINITY TEST -> Exception caught: " + e.getMessage());
+        }
+
+        // =================================
+        // ADD RESULT - NEGATIVE INFINITY
+        // =================================
+
+        System.out.println("\n===== ADD NEGATIVE INFINITY TEST =====");
+
+        Result negativeInfinityResult = new Result(
+            "R007", student, course, Double.NEGATIVE_INFINITY
+        );
+
+        try {
+            boolean status = resultService.addResult(admin, negativeInfinityResult);
+            System.out.println("Result: " + status);
+        }
+        catch (InvalidMarksException e) {
+            System.out.println("NEGATIVE INFINITY TEST -> Exception caught: " + e.getMessage());
+        }
+
+        // =================================
+        // UPDATE RESULT - NAN TEST
+        // =================================
+
+        System.out.println("\n===== UPDATE NAN MARKS TEST =====");
+
+        Result nanUpdate = new Result(
+            "R008", student, course, Double.NaN
+        );
+
+        try {
+            boolean status = resultService.updateResult(admin, nanUpdate);
+            System.out.println("Result: " + status);
+        }
+        catch (InvalidMarksException e) {
+            System.out.println("UPDATE NAN TEST -> Exception caught: " + e.getMessage());
+        }
+
+        // =================================
+        // UPDATE RESULT - POSITIVE INFINITY
+        // =================================
+
+        System.out.println("\n===== UPDATE POSITIVE INFINITY TEST =====");
+
+        Result positiveInfinityUpdate = new Result(
+            "R009", student, course, Double.POSITIVE_INFINITY
+        );
+
+        try {
+            boolean status = resultService.updateResult(admin, positiveInfinityUpdate);
+            System.out.println("Result: " + status);
+        }
+        catch (InvalidMarksException e) {
+            System.out.println("UPDATE POSITIVE INFINITY TEST -> Exception caught: " + e.getMessage());
+        }
+
+        // =================================
+        // UPDATE RESULT - NEGATIVE INFINITY
+        // =================================
+
+        System.out.println("\n===== UPDATE NEGATIVE INFINITY TEST =====");
+
+        Result negativeInfinityUpdate = new Result(
+            "R010", student, course, Double.NEGATIVE_INFINITY
+        );
+
+        try {
+            boolean status = resultService.updateResult(admin, negativeInfinityUpdate);
+            System.out.println("Result: " + status);
+        }
+        catch (InvalidMarksException e) {
+            System.out.println("UPDATE NEGATIVE INFINITY TEST -> Exception caught: " + e.getMessage());
+        }
+
+        // =================================
         // GRADE CALCULATION TEST
         // =================================
 
@@ -121,6 +229,30 @@ public class SchoolManagementSystem {
 
         System.out.println("Grade Point: " +
             resultService.calculateGradePoint(85));
+
+        // =================================
+        // GRADE CALCULATION - NAN TEST
+        // =================================
+
+        System.out.println("\n===== GRADE NAN TEST =====");
+
+        System.out.println("NaN Grade: " +
+            resultService.calculateGrade(Double.NaN));
+
+        System.out.println("NaN Grade Point: " +
+            resultService.calculateGradePoint(Double.NaN));
+
+        // =================================
+        // GRADE CALCULATION - INFINITY TEST
+        // =================================
+
+        System.out.println("\n===== GRADE INFINITY TEST =====");
+
+        System.out.println("Infinity Grade: " +
+            resultService.calculateGrade(Double.POSITIVE_INFINITY));
+
+        System.out.println("Infinity Grade Point: " +
+            resultService.calculateGradePoint(Double.POSITIVE_INFINITY));
 
         // =================================
         // FEE SERVICE TESTS
@@ -307,9 +439,9 @@ public class SchoolManagementSystem {
         System.out.println("\n===== EMPTY ATTENDANCE ID TEST =====");
 
         Attendance invalidAttendance = new Attendance(
-    " ", student, AttendanceStatus.PRESENT,
-    LocalDate.now(), course
-);
+            " ", student, AttendanceStatus.PRESENT,
+            LocalDate.now(), course
+        );
 
         try {
             boolean status = attendanceService.addAttendance(admin, invalidAttendance);
@@ -322,3 +454,4 @@ public class SchoolManagementSystem {
         System.out.println("\n===== ALL TESTS COMPLETED =====");
     }
 }
+

@@ -43,6 +43,12 @@ public void displayCourseDetails()
 {
     System.out.println("Course ID: " + courseID);
     System.out.println("Course Name: " + courseName);
-    System.out.println("Assigned Teacher: " +assignedTeacher.getName());
+
+    if (assignedTeacher == null) {
+        System.out.println("Assigned Teacher: Not Assigned");
+    }
+    else {
+        System.out.println("Assigned Teacher: " + assignedTeacher.getName());
+    }
 }
 }

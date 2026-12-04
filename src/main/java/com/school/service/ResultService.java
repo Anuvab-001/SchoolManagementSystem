@@ -3,6 +3,7 @@ package com.school.service;
 import com.school.model.Result;
 import com.school.model.User;
 import com.school.model.Teacher;
+import com.school.model.Student;
 import com.school.exception.InvalidMarksException;
 public class ResultService {
     //database
@@ -69,8 +70,11 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
     }
 }
 
-        if (result.getMarks() < 0 || result.getMarks() > 100) {
-    throw new InvalidMarksException("Marks must be between 0 and 100!");
+        if (!Double.isFinite(result.getMarks()) || result.getMarks() < 0 ||result.getMarks() > 100) {
+
+    throw new InvalidMarksException(
+        "Marks must be between 0 and 100!"
+    );
 }
 
         // Database insertion 
@@ -98,6 +102,14 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
         System.out.println("You are not authorized to search results!");
         return null;
     }
+    // Student profile validation
+if (currentUser.getRole().equalsIgnoreCase("STUDENT")) {
+
+    if (!(currentUser.getLinkedPerson() instanceof Student)) {
+        System.out.println("Student profile not linked!");
+        return null;
+    }
+}
     // Result ID validation
 
         if (resultID == null || resultID.trim().isEmpty()) {
@@ -173,8 +185,13 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
 }
     
 //mark valid check
-    if (result.getMarks() < 0 || result.getMarks() > 100) {
-    throw new InvalidMarksException("Marks must be between 0 and 100!");
+    if (!Double.isFinite(result.getMarks()) ||
+    result.getMarks() < 0 ||
+    result.getMarks() > 100) {
+
+    throw new InvalidMarksException(
+        "Marks must be between 0 and 100!"
+    );
 }
 
     // Database 
@@ -204,10 +221,9 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
 }
  public String calculateGrade(double marks)
  {
-     if(marks<0||marks>100)
-     {
-         return "Invalid Marks"; 
-     }
+    if (!Double.isFinite(marks) || marks < 0 || marks > 100) {
+    return "Invalid Marks";
+}
        else if(marks>=80) {
         return "A+";
     }
@@ -232,9 +248,9 @@ if (currentUser.getRole().equalsIgnoreCase("TEACHER")) {
  }
  public double calculateGradePoint(double marks)
  {
-    if (marks < 0 || marks > 100) {
-        return -1;
-    }
+   if (!Double.isFinite(marks) || marks < 0 || marks > 100) {
+    return -1;
+}
     else if (marks >= 80) {
         return 5.00;
     }

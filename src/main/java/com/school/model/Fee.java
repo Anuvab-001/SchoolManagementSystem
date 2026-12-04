@@ -49,12 +49,20 @@ public class Fee {
         return totalAmount - paidAmount;
     }
 
-    public void displayFeeDetails() {
-        System.out.println("Fee ID: " + feeID);
+   public void displayFeeDetails() {
+    System.out.println("Fee ID: " + feeID);
+
+    if (assignedStudent == null) {
+        System.out.println("Student: Not Assigned");
+        System.out.println("Student ID: Not Assigned");
+    }
+    else {
         System.out.println("Student: " + assignedStudent.getName());
         System.out.println("Student ID: " + assignedStudent.getStudentID());
-        System.out.println("Total Amount: " + totalAmount);
-        System.out.println("Paid Amount: " + paidAmount);
-        System.out.println("Due Amount: " + getDueAmount());
     }
+
+    System.out.println("Total Amount: " + totalAmount);
+    System.out.println("Paid Amount: " + paidAmount);
+    System.out.println("Due Amount: " + getDueAmount());
+}
 }

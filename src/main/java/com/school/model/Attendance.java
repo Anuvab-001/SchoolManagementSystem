@@ -64,10 +64,24 @@ public Course getAssignedCourse() {
 public void displayAttendanceDetails()
 {
     System.out.println("Attendance ID: " + attendanceID);
-    System.out.println("Student: " + assignedStudent.getName());
-    System.out.println("Student ID: " + assignedStudent.getStudentID());
+
+    if (assignedStudent == null) {
+        System.out.println("Student: Not Assigned");
+        System.out.println("Student ID: Not Assigned");
+    }
+    else {
+        System.out.println("Student: " + assignedStudent.getName());
+        System.out.println("Student ID: " + assignedStudent.getStudentID());
+    }
+
     System.out.println("Status: " + status);
     System.out.println("Date: " + date);
-    System.out.println("Course: " + assignedCourse.getCourseName());
+
+    if (assignedCourse == null) {
+        System.out.println("Course: Not Assigned");
+    }
+    else {
+        System.out.println("Course: " + assignedCourse.getCourseName());
+    }
 }
 }
