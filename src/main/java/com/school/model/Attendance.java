@@ -65,7 +65,7 @@ public void displayAttendanceDetails()
 {
     System.out.println("Attendance ID: " + attendanceID);
 
-    if (assignedStudent == null) {
+    if(assignedStudent == null){
         System.out.println("Student: Not Assigned");
         System.out.println("Student ID: Not Assigned");
     }
@@ -77,10 +77,10 @@ public void displayAttendanceDetails()
     System.out.println("Status: " + status);
     System.out.println("Date: " + date);
 
-    if (assignedCourse == null) {
+    if(assignedCourse == null){
         System.out.println("Course: Not Assigned");
     }
-    else {
+    else{
         System.out.println("Course: " + assignedCourse.getCourseName());
     }
 }
