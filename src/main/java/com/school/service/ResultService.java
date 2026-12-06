@@ -473,18 +473,22 @@ public boolean addResult(User currentUser, Result result)
                 + "r.marks = ? "
                 + "WHERE r.result_id = ?";
 
-    } else {
+    
+} else {
 
-        sql = "UPDATE results r "
-                + "JOIN students s ON s.student_id = ? "
-                + "JOIN courses c ON c.course_id = ? "
-                + "JOIN teachers t ON c.teacher_id = t.id "
-                + "SET r.student_id = s.id, "
-                + "r.course_id = c.id, "
-                + "r.marks = ? "
-                + "WHERE r.result_id = ? "
-                + "AND t.teacher_id = ?";
-    }
+    sql = "UPDATE results r "
+            + "JOIN courses old_c ON r.course_id = old_c.id "
+            + "JOIN teachers old_t ON old_c.teacher_id = old_t.id "
+            + "JOIN students s ON s.student_id = ? "
+            + "JOIN courses new_c ON new_c.course_id = ? "
+            + "JOIN teachers new_t ON new_c.teacher_id = new_t.id "
+            + "SET r.student_id = s.id, "
+            + "r.course_id = new_c.id, "
+            + "r.marks = ? "
+            + "WHERE r.result_id = ? "
+            + "AND old_t.teacher_id = ? "
+            + "AND new_t.teacher_id = ?";
+}
 
     try (Connection connection = DBConnection.getConnection();
          PreparedStatement statement =
@@ -500,9 +504,12 @@ public boolean addResult(User currentUser, Result result)
 
         statement.setString(4, result.getResultID().trim());
 
-        if (teacherID != null) {
-            statement.setString(5, teacherID);
-        }
+       
+         if (teacherID != null) {
+    statement.setString(5, teacherID);
+    statement.setString(6, teacherID);
+     }
+
 
         int rowsUpdated = statement.executeUpdate();
 

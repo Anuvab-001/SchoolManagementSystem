@@ -10,7 +10,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
+import com.school.model.User;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 public class FeeService {
 
     public boolean addFee(Fee fee) throws InvalidFeeException {
@@ -214,6 +216,146 @@ public class FeeService {
             return false;
         }
     }
+    
+public Fee searchMyFee(User user) {
+
+    if (user == null ||
+        !"STUDENT".equalsIgnoreCase(user.getRole()) ||
+        !(user.getLinkedPerson() instanceof Student student)) {
+
+        System.out.println("Unauthorized fee access!");
+        return null;
+    }
+
+    if (student.getStudentID() == null ||
+        student.getStudentID().trim().isEmpty()) {
+
+        System.out.println("Invalid student profile!");
+        return null;
+    }
+
+    String sql = """
+        SELECT f.fee_id, f.total_amount, f.paid_amount,
+               s.id AS student_db_id, s.student_id,
+               s.name, s.age, s.email, s.phone,
+               s.class_name, s.section
+        FROM fees f
+        JOIN students s ON f.student_id = s.id
+        WHERE s.student_id = ?
+        """;
+
+    try (Connection connection = DBConnection.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setString(1, student.getStudentID().trim());
+
+        try (ResultSet resultSet = statement.executeQuery()) {
+
+            if (resultSet.next()) {
+
+                Student assignedStudent = new Student(
+                    resultSet.getInt("student_db_id"),
+                    resultSet.getString("name"),
+                    resultSet.getInt("age"),
+                    resultSet.getString("email"),
+                    resultSet.getString("phone"),
+                    resultSet.getString("student_id"),
+                    resultSet.getString("class_name"),
+                    resultSet.getString("section")
+                );
+
+                Fee fee = new Fee(
+                    resultSet.getString("fee_id"),
+                    assignedStudent,
+                    resultSet.getDouble("total_amount"),
+                    resultSet.getDouble("paid_amount")
+                );
+
+                System.out.println("Your fee details loaded successfully!");
+                return fee;
+            }
+
+            System.out.println("No fee record found for your account!");
+            return null;
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Database error while loading your fee: "
+                           + e.getMessage());
+        return null;
+    }
+}
+
+
+public boolean payFee(User user, double amount) {
+
+    if (user == null ||
+        !"STUDENT".equalsIgnoreCase(user.getRole()) ||
+        !(user.getLinkedPerson() instanceof Student student)) {
+
+        System.out.println("Unauthorized fee payment!");
+        return false;
+    }
+
+    if (student.getStudentID() == null ||
+        student.getStudentID().trim().isEmpty()) {
+
+        System.out.println("Invalid student profile!");
+        return false;
+    }
+
+    if (!Double.isFinite(amount) || amount <= 0) {
+        System.out.println("Invalid payment amount!");
+        return false;
+    }
+
+    BigDecimal paymentAmount;
+
+    try {
+        paymentAmount = BigDecimal.valueOf(amount)
+                                  .setScale(2, RoundingMode.UNNECESSARY);
+    } catch (ArithmeticException e) {
+        System.out.println(
+            "Payment can have maximum two decimal places!"
+        );
+        return false;
+    }
+
+    String sql = """
+        UPDATE fees f
+        JOIN students s ON f.student_id = s.id
+        SET f.paid_amount = f.paid_amount + ?
+        WHERE s.student_id = ?
+          AND ? <= (f.total_amount - f.paid_amount)
+        """;
+
+    try (Connection connection = DBConnection.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setBigDecimal(1, paymentAmount);
+        statement.setString(2, student.getStudentID().trim());
+        statement.setBigDecimal(3, paymentAmount);
+
+        int rowsUpdated = statement.executeUpdate();
+
+        if (rowsUpdated == 1) {
+            System.out.println("Fee payment recorded successfully!");
+            return true;
+        }
+
+        System.out.println(
+            "Payment failed! No fee record found or amount exceeds due."
+        );
+        return false;
+
+    } catch (SQLException e) {
+        System.out.println(
+            "Database error during fee payment: " + e.getMessage()
+        );
+        return false;
+    }
+}
+
 
     public boolean deleteFee(String feeID) {
 
